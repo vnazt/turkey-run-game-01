@@ -17,9 +17,9 @@
     crate:  { w: 70,  h: 64,  label: 'CRATE' },
     beam:   { w: 90,  h: 200, low: true, label: 'LOW BEAM' }, // slide under
     cat:    { w: 84,  h: 56,  pounce: true, label: 'CAT' },
-    oven:   { w: 110, h: 150, label: 'OVEN' },
-    knife:  { w: 90,  h: 140, swing: true, label: 'CARVING KNIFE' },
-    knifeFly: { w: 96, h: 26, fly: true, label: 'FLYING KNIFE' }
+    oven:   { w: 176, h: 200, label: 'OVEN' },
+    knife:  { w: 120, h: 200, swing: true, label: 'CARVING KNIFE' },
+    knifeFly: { w: 130, h: 34, fly: true, label: 'FLYING KNIFE' }
   };
 
   function Obstacles() {
@@ -112,13 +112,13 @@
         var burst = o.ovenState === 'burst';
         out.push({ x: o.x + 6, y: baseY - o.h, w: o.w - 12, h: o.h, kind: 'oven', ref: o });
         if (burst) {
-          out.push({ x: o.x - 70, y: baseY - 96, w: 200, h: 96, kind: 'flame', ref: o });
+          out.push({ x: o.x - 90, y: baseY - 170, w: o.w + 150, h: 170, kind: 'flame', ref: o });
         }
       } else if (o.kind === 'knife') {
         var ang = Math.sin(o.swingPhase) * 0.9;
-        var tipX = o.x + 45 + Math.sin(ang) * 90;
-        var tipY = baseY - 150 + Math.cos(ang) * 90;
-        out.push({ x: tipX - 34, y: tipY - 14, w: 68, h: 28, kind: 'knife', ref: o });
+        var tipX = o.x + 60 + Math.sin(ang) * 150;
+        var tipY = baseY - 210 + Math.cos(ang) * 150;
+        out.push({ x: tipX - 48, y: tipY - 20, w: 96, h: 40, kind: 'knife', ref: o });
       } else if (o.kind === 'knifeFly') {
         out.push({ x: o.x + 4, y: baseY + o.yOff - 10, w: o.w - 8, h: 24, kind: 'knifeFly', ref: o });
       } else if (o.kind === 'cat') {
@@ -181,69 +181,103 @@
         ctx.fillStyle = '#7ee081';
         ctx.beginPath(); ctx.arc(o.x + 66, cy - 44, 3, 0, Math.PI * 2); ctx.arc(o.x + 76, cy - 44, 3, 0, Math.PI * 2); ctx.fill();
       } else if (o.kind === 'oven') {
-        // Body
-        ctx.fillStyle = '#3a3a3a'; ctx.fillRect(o.x, gy - 150, 110, 150);
-        ctx.fillStyle = '#555'; ctx.fillRect(o.x + 6, gy - 144, 98, 20);
-        // Door
+        // Glow halo while telegraphing / bursting — the oven owns the frame.
+        if (o.ovenState !== 'idle') {
+          var haloR = o.ovenState === 'burst' ? 280 : 210;
+          var haloA = o.ovenState === 'burst' ? 0.45 : 0.30;
+          var halo = ctx.createRadialGradient(o.x + 88, gy - 100, 20, o.x + 88, gy - 100, haloR);
+          halo.addColorStop(0, 'rgba(255,140,26,' + haloA + ')');
+          halo.addColorStop(1, 'rgba(255,140,26,0)');
+          ctx.fillStyle = halo;
+          ctx.fillRect(o.x + 88 - haloR, gy - 100 - haloR, haloR * 2, haloR * 2);
+        }
+        // Body — 1.6x wider than the v1 oven, 200 tall so a jump+flap clears
+        // it with ~30 px to spare (a single jump does not: the flap is the skill).
+        ctx.fillStyle = '#3a3a3a'; ctx.fillRect(o.x, gy - 200, 176, 200);
+        ctx.fillStyle = '#555'; ctx.fillRect(o.x + 10, gy - 192, 156, 32);
+        // Door (with a hot halo ring while telegraphing)
+        if (o.ovenState === 'telegraph') {
+          ctx.fillStyle = 'rgba(255,140,26,0.55)';
+          ctx.fillRect(o.x + 14, gy - 154, 148, 138);
+        }
         var glow = o.ovenState === 'telegraph' ? '#ff8c1a' : (o.ovenState === 'burst' ? '#ff5a2a' : '#222');
-        ctx.fillStyle = glow; ctx.fillRect(o.x + 14, gy - 116, 82, 76);
-        ctx.strokeStyle = '#c0c0c0'; ctx.lineWidth = 4; ctx.strokeRect(o.x + 14, gy - 116, 82, 76);
+        ctx.fillStyle = glow; ctx.fillRect(o.x + 22, gy - 146, 132, 122);
+        ctx.strokeStyle = '#c0c0c0'; ctx.lineWidth = 4; ctx.strokeRect(o.x + 22, gy - 146, 132, 122);
         // Window
         ctx.fillStyle = o.ovenState === 'idle' ? '#1a1a1a' : '#ffd23e';
-        ctx.fillRect(o.x + 30, gy - 100, 50, 34);
+        ctx.fillRect(o.x + 48, gy - 120, 80, 54);
         // Knobs
         ctx.fillStyle = '#d92038';
-        ctx.beginPath(); ctx.arc(o.x + 30, gy - 132, 5, 0, Math.PI * 2); ctx.arc(o.x + 55, gy - 132, 5, 0, Math.PI * 2); ctx.arc(o.x + 80, gy - 132, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(o.x + 48, gy - 172, 8, 0, Math.PI * 2); ctx.arc(o.x + 88, gy - 172, 8, 0, Math.PI * 2); ctx.arc(o.x + 128, gy - 172, 8, 0, Math.PI * 2); ctx.fill();
         // Telegraph hiss marks
         if (o.ovenState === 'telegraph') {
-          ctx.fillStyle = '#ff8c1a'; ctx.font = 'bold 22px ' + C.FONT; ctx.textAlign = 'center';
-          ctx.fillText('HISS…', o.x + 55, gy - 168);
+          ctx.fillStyle = '#ff8c1a'; ctx.font = 'bold 28px ' + C.FONT; ctx.textAlign = 'center';
+          ctx.fillText('HISS…', o.x + 88, gy - 218);
         }
-        // Flame burst
+        // Flame burst — tall, wide, bright (three tongues)
         if (o.ovenState === 'burst') {
-          var fl = 0.7 + Math.sin(o.flicker) * 0.15;
+          var fl = 0.75 + Math.sin(o.flicker) * 0.15;
           ctx.fillStyle = 'rgba(255,90,42,0.9)';
           ctx.beginPath();
-          ctx.moveTo(o.x - 70, gy);
-          ctx.quadraticCurveTo(o.x - 30, gy - 110 * fl, o.x + 10, gy - 40);
-          ctx.quadraticCurveTo(o.x + 40, gy - 70, o.x + 96, gy - 30);
-          ctx.lineTo(o.x + 110, gy);
+          ctx.moveTo(o.x - 90, gy);
+          ctx.quadraticCurveTo(o.x - 40, gy - 190 * fl, o.x + 88, gy - 205 * fl);
+          ctx.quadraticCurveTo(o.x + 200, gy - 150 * fl, o.x + o.w + 60, gy);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#ffd23e';
           ctx.beginPath();
-          ctx.moveTo(o.x - 40, gy);
-          ctx.quadraticCurveTo(o.x - 10, gy - 70 * fl, o.x + 20, gy - 24);
-          ctx.lineTo(o.x + 80, gy);
+          ctx.moveTo(o.x - 50, gy);
+          ctx.quadraticCurveTo(o.x + 10, gy - 120 * fl, o.x + 88, gy - 130 * fl);
+          ctx.quadraticCurveTo(o.x + 160, gy - 90 * fl, o.x + o.w + 30, gy);
           ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fff3d6';
+          ctx.beginPath();
+          ctx.moveTo(o.x + 30, gy);
+          ctx.quadraticCurveTo(o.x + 60, gy - 70 * fl, o.x + 88, gy - 75 * fl);
+          ctx.quadraticCurveTo(o.x + 120, gy - 50 * fl, o.x + 150, gy);
+          ctx.closePath(); ctx.fill();
+          // Ember sparks rising off the burst
+          ctx.fillStyle = '#ffb347';
+          for (var em = 0; em < 5; em++) {
+            var ex = o.x + 20 + em * 32 + Math.sin(o.flicker + em * 2) * 6;
+            var ey = gy - 200 * fl - em * 14 - Math.sin(o.flicker * 1.3 + em) * 10;
+            ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
+          }
         }
       } else if (o.kind === 'knife') {
         var ang = Math.sin(o.swingPhase) * 0.9;
         ctx.save();
-        ctx.translate(o.x + 45, gy - 150);
+        ctx.translate(o.x + 60, gy - 210);
         ctx.rotate(ang);
         // Chain
-        ctx.strokeStyle = '#8a8a8a'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(0, -62); ctx.lineTo(0, 0); ctx.stroke();
-        // Blade
-        ctx.fillStyle = '#e8e8e8';
-        ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.lineTo(2, 92); ctx.lineTo(-2, 92); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#5b3a1e'; ctx.fillRect(-9, -22, 18, 24);
+        ctx.strokeStyle = '#8a8a8a'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(0, -90); ctx.lineTo(0, 0); ctx.stroke();
+        // Blade — 2x thicker, longer, bright steel with a glint
+        ctx.fillStyle = '#f2f2f2';
+        ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(17, 0); ctx.lineTo(4, 150); ctx.lineTo(-4, 150); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-9, 12); ctx.lineTo(-3, 138); ctx.stroke();
+        ctx.strokeStyle = '#9a9a9a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(4, 150); ctx.stroke();
+        ctx.fillStyle = '#5b3a1e'; ctx.fillRect(-18, -34, 36, 34);
+        ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-18, -34, 36, 8);
         ctx.restore();
         // Ceiling mount
-        ctx.fillStyle = '#6e4520'; ctx.fillRect(o.x + 30, gy - 224, 30, 14);
+        ctx.fillStyle = '#6e4520'; ctx.fillRect(o.x + 45, gy - 314, 30, 14);
       } else if (o.kind === 'knifeFly') {
         var fy = gy + o.yOff;
         ctx.save();
-        ctx.translate(o.x + 48, fy);
+        ctx.translate(o.x + 65, fy);
         ctx.rotate(0.15);
-        ctx.fillStyle = '#e8e8e8';
-        ctx.beginPath(); ctx.moveTo(-48, -6); ctx.lineTo(20, -6); ctx.lineTo(48, 0); ctx.lineTo(20, 6); ctx.lineTo(-48, 6); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#5b3a1e'; ctx.fillRect(-48, -8, 22, 16);
+        ctx.fillStyle = '#f2f2f2';
+        ctx.beginPath(); ctx.moveTo(-65, -9); ctx.lineTo(28, -9); ctx.lineTo(65, 0); ctx.lineTo(28, 9); ctx.lineTo(-65, 9); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-55, -4); ctx.lineTo(18, -4); ctx.stroke();
+        ctx.fillStyle = '#5b3a1e'; ctx.fillRect(-65, -11, 30, 22);
         ctx.restore();
-        // Motion streaks
-        ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(o.x + 96, fy - 8); ctx.lineTo(o.x + 130, fy - 8);
-        ctx.moveTo(o.x + 96, fy + 8); ctx.lineTo(o.x + 124, fy + 8); ctx.stroke();
+        // Motion streaks — longer, brighter
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(o.x + 130, fy - 10); ctx.lineTo(o.x + 185, fy - 10);
+        ctx.moveTo(o.x + 130, fy + 10); ctx.lineTo(o.x + 178, fy + 10); ctx.stroke();
       }
       ctx.restore();
     }

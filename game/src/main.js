@@ -332,19 +332,24 @@
       S.turkey.runPhase = 2.4;
       S.time = 1.0;
       // Staged obstacles: bursting oven + swinging knife + beam + crate.
-      var oven = S.obstacles.spawn('oven', 830);
+      // Positions re-spaced for the v2 1.6x oven and bigger knives: nothing
+      // may crop or overlap the frame's key elements. Layout budget (x):
+      // farmer ~120–210, turkey ~230–330, beam 420–510, shield 560,
+      // crate 620–690, oven 740–916 (flame to ~976), flyer 960–1090,
+      // swinging knife 1100–1220 (tip sweeps to ~1233, inside the frame).
+      var oven = S.obstacles.spawn('oven', 740);
       oven.ovenState = 'burst';
       oven.burstT = 0.5;
-      var knife = S.obstacles.spawn('knife', 1060);
-      knife.swingPhase = 1.1;
+      var knife = S.obstacles.spawn('knife', 1100);
+      knife.swingPhase = 0.6;
       S.obstacles.spawn('crate', 620);
-      var flyer = S.obstacles.spawn('knifeFly', 950);
+      var flyer = S.obstacles.spawn('knifeFly', 960);
       flyer.yOff = -92;
       var beam = S.obstacles.spawn('beam', 420);
       void beam;
       // Staged pickups: corn chain + shield.
       S.pickups.spawnCornChain(480);
-      S.pickups.spawnSpecial(1180);
+      S.pickups.spawnSpecial(560);
       S.turkey.burstFeathers(10);
       S.state = 'play';
     } else if (shot === 'caught') {

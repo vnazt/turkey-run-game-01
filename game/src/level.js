@@ -94,7 +94,7 @@
     var sky = ctx.createLinearGradient(0, 0, 0, gy);
     if (this.stageIdx === 0) { sky.addColorStop(0, '#ffe9b8'); sky.addColorStop(1, '#ffd98a'); }
     else if (this.stageIdx === 1) { sky.addColorStop(0, '#f7c873'); sky.addColorStop(1, '#e8a34c'); }
-    else { sky.addColorStop(0, '#3a2b4d'); sky.addColorStop(1, '#6e4520'); }
+    else { sky.addColorStop(0, '#8a5a34'); sky.addColorStop(1, '#b0713a'); }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, gy + 120);
 
@@ -107,12 +107,12 @@
     } else {
       ctx.fillStyle = '#fff3d6';
       ctx.beginPath(); ctx.arc(1080, 110, 40, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#3a2b4d';
+      ctx.fillStyle = '#8a5a34';
       ctx.beginPath(); ctx.arc(1064, 100, 34, 0, Math.PI * 2); ctx.fill();
     }
 
     // Far layer (0.2x): hills / barn roofline / kitchen windows
-    ctx.fillStyle = this.stageIdx === 2 ? '#4a3558' : '#d9a05b';
+    ctx.fillStyle = this.stageIdx === 2 ? '#6b4423' : '#d9a05b';
     if (this.stageIdx === 0) {
       ctx.beginPath();
       ctx.moveTo(0, 470);
@@ -136,20 +136,21 @@
         ctx.beginPath(); ctx.arc(lx, 380 + Math.sin(time * 2 + lx) * 3, 12, 0, Math.PI * 2); ctx.fill();
       }
     } else {
-      // Kitchen windows with warm light
-      ctx.fillStyle = '#ffd23e';
-      for (var wx = 80; wx < W; wx += 220) {
-        ctx.fillRect(wx, 300, 110, 130);
-        ctx.fillStyle = '#3a2b4d';
-        ctx.fillRect(wx + 52, 300, 8, 130);
-        ctx.fillRect(wx, 360, 110, 8);
-        ctx.fillStyle = '#ffd23e';
+      // Kitchen windows: 3 small, dim, high up — the oven and knife own the frame.
+      var winXs = [90, 560, 980];
+      for (var wi = 0; wi < winXs.length; wi++) {
+        var wx = winXs[wi];
+        ctx.fillStyle = '#e0a83c';
+        ctx.fillRect(wx, 240, 66, 78);
+        ctx.fillStyle = '#6b4423';
+        ctx.fillRect(wx + 30, 240, 5, 78);
+        ctx.fillRect(wx, 276, 66, 5);
       }
       // Hanging pots
       ctx.strokeStyle = '#2b1a0e'; ctx.lineWidth = 4;
       for (var px = 200; px < W; px += 300) {
         ctx.beginPath(); ctx.moveTo(px, 180); ctx.lineTo(px, 220); ctx.stroke();
-        ctx.fillStyle = '#555';
+        ctx.fillStyle = '#8a8a8a';
         ctx.beginPath(); ctx.arc(px, 240, 26, 0, Math.PI); ctx.fill();
       }
     }
@@ -186,7 +187,7 @@
       // Kitchen counters
       ctx.fillStyle = '#5b3a1e';
       ctx.fillRect(0, 520, W, 40);
-      ctx.fillStyle = '#7a4a21';
+      ctx.fillStyle = '#96622c';
       ctx.fillRect(0, 520, W, 10);
       // Pots and pans on the counter
       ctx.fillStyle = '#8a8a8a';
@@ -206,6 +207,13 @@
     for (var gx = 0; gx < W; gx += 46) {
       ctx.fillRect(gx, gy + 30, 22, 4);
       ctx.fillRect(gx + 20, gy + 70, 26, 4);
+    }
+    if (this.stageIdx === 2) {
+      // Warm light spilling across the kitchen floor — keeps the floor bright.
+      ctx.fillStyle = 'rgba(255,170,60,0.18)';
+      ctx.fillRect(0, gy, W, 26);
+      ctx.fillStyle = 'rgba(255,210,120,0.10)';
+      ctx.fillRect(0, gy, W, 10);
     }
 
     // Ambient particles
