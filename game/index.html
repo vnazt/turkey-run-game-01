@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOBBLE DASH — The Great Thanksgiving Escape</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #2b1a0e; height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    min-height: 100vh; padding: 12px;
+  }
+  #wrap { position: relative; width: 100%; max-width: 1280px; }
+  canvas {
+    display: block; width: 100%; height: auto; background: #ffe9b8;
+    border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,0.55);
+  }
+  .chrome {
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 5;
+  }
+  .chrome button {
+    font-family: inherit; font-size: 15px; font-weight: bold; color: #fff3d6;
+    background: rgba(43,26,14,0.75); border: 2px solid rgba(255,243,214,0.6);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer;
+  }
+  .chrome button:hover { background: rgba(249,115,22,0.9); }
+  .foot {
+    color: #d9c9a8; font-size: 13px; margin-top: 10px; text-align: center;
+  }
+  body.shot .chrome, body.shot .foot { display: none; }
+  body.shot { padding: 0; justify-content: flex-start; }
+  body.shot #wrap { max-width: 1280px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div class="chrome">
+    <button id="pauseBtn" type="button" title="Pause (P)">⏸ Pause</button>
+    <button id="muteBtn" type="button" title="Mute (M)">🔊 Sound</button>
+  </div>
+</div>
+<p class="foot">GOBBLE DASH — The Great Thanksgiving Escape · Space jump · ↓ slide · Shift dash · P pause · M mute</p>
+<noscript><p class="foot">GOBBLE DASH needs JavaScript enabled to play.</p></noscript>
+<script src="src/config.js"></script>
+<script src="src/random.js"></script>
+<script src="src/input.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/turkey.js"></script>
+<script src="src/farmer.js"></script>
+<script src="src/obstacles.js"></script>
+<script src="src/pickups.js"></script>
+<script src="src/level.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/scenes.js"></script>
+<script src="src/main.js"></script>
+<script>
+  // Hide page chrome in deterministic shot mode (clean screenshots).
+  if (new URLSearchParams(window.location.search).get('shot')) {
+    document.body.classList.add('shot');
+  }
+</script>
+</body>
+</html>
